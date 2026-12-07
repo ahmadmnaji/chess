@@ -13,7 +13,8 @@ class Piece {
 
   constructor(letter) {
     this.#letter = letter;
-    this.#color = letter === letter.toUpperCase() ? "white" : "black";
+    const isUppercase = letter === letter.toUpperCase();
+    this.#color = isUppercase ? "white" : "black";
   }
 
   get letter() {
@@ -25,7 +26,8 @@ class Piece {
   }
 
   get name() {
-    return NAMES[this.#letter.toLowerCase()];
+    const lowercaseLetter = this.#letter.toLowerCase();
+    return NAMES[lowercaseLetter];
   }
 }
 

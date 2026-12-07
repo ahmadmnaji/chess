@@ -7,8 +7,13 @@ export const app = new Hono();
 
 app.route("/api", api);
 
-app.onError((error, c) => {
-  if (error instanceof FenError) return Response.json(serializeFenError(error), { status: 400 });
+app.onError((error) => {
+  if (error instanceof FenError) {
+    const body = serializeFenError(error);
+    return Response.json(body, { status: 400 });
+  }
+
   console.error(error);
-  return Response.json(serializeError(error), { status: 500 });
+  const body = serializeError(error);
+  return Response.json(body, { status: 500 });
 });

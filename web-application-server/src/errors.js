@@ -1,14 +1,10 @@
 class FenError extends Error {
   constructor(fen, { at, length = 1, expected, found }) {
-    const foundDescription =
-      found === undefined || found === null ? "the end of the FEN" : `${found}`;
-    const name = "FenError";
+    const foundDescription = found ?? "the end of the FEN";
+    const message = `Invalid FEN: expected ${expected} at index ${at}, but found "${foundDescription}" in "${fen}"`;
+    super(message);
 
-    super(
-      `Invalid FEN: expected ${expected} at index ${at}, but found "${foundDescription}" in "${fen}"`,
-    );
-
-    this.name = name;
+    this.name = "FenError";
     this.fen = fen;
     this.at = at;
     this.length = length;
