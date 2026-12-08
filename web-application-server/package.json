@@ -5,8 +5,10 @@
   "scripts": {
     "start": "bun src/server.js",
     "dev": "bun --watch src/server.js"
-   },
-   "dependencies": {
-     "hono": "^4.13.16"
-   }
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "hono": "^4.13.16"
+  }
 }
