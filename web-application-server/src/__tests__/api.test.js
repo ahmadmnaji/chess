@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { app } from "../app.js";
-import { START_FEN } from "../board.js";
+import { START_FEN } from "../fen.js";
 
 const CUSTOM_FEN = "8/5k2/8/8/4P3/8/8/4K3 b - e3 0 10";
 const WHITE_PAWN = { letter: "P", color: "white", name: "pawn", square: "e4" };

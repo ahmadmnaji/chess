@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import Board, { START_FEN } from "../board.js";
+import Board from "../board.js";
+import { START_FEN } from "../fen.js";
 import { FenError } from "../errors.js";
 import Piece from "../piece.js";
 
