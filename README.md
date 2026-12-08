@@ -1,5 +1,4 @@
-# Chess API
-
+# Chess API — Portfolio 02
 
 ## Requirements
 
@@ -9,7 +8,17 @@
 
 ## Running
 
-Start the web application server in the folder `web-application-server`:
+From the project directory, start the move generator in its own terminal:
+
+```sh
+cd move-generator
+bun install
+bun run dev
+```
+
+It listens for gRPC on `127.0.0.1:50051`.
+
+In a second terminal, start the web application server from the project directory:
 
 ```sh
 cd web-application-server
@@ -19,7 +28,7 @@ bun run dev
 
 It listens on `127.0.0.1:3000` and restarts whenever a file changes.
 
-Start the web server in a second terminal, from this folder:
+In a third terminal, start Caddy from the project directory:
 
 ```sh
 caddy run --config web-server/Caddyfile
@@ -27,7 +36,7 @@ caddy run --config web-server/Caddyfile
 
 Caddy serves `https://localhost:8443` with its own certificate, which your browser and your HTTP client flag as untrusted.
 It forwards every request under `/api/` to the web application server.
-Stop either server with `Ctrl+C`.
+Stop each server with `Ctrl+C`.
 
 ## Testing
 
@@ -37,9 +46,10 @@ Run the model and API tests from `web-application-server/`:
 bun test
 ```
 
-With both servers running, try an HTTPS request:
+With all three services running, try the Portfolio 02 endpoints:
 
 ```sh
-xh get --verify=no https://localhost:8443/api/board/square square==e1
-curl -k "https://localhost:8443/api/board/square?square=e1"
+curl -k 'https://localhost:8443/api/moves?from=g1'
+curl -k 'https://localhost:8443/api/move?from=e2&to=e4'
+curl -k 'https://localhost:8443/api/engine-move?depth=2'
 ```
