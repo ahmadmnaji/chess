@@ -13,4 +13,16 @@ class FenError extends Error {
   }
 }
 
-export { FenError };
+class InvalidInputError extends Error {
+  name = "InvalidInputError";
+}
+
+class GameOverError extends Error {
+  name = "GameOverError";
+}
+
+class ServiceUnavailableError extends Error {
+  name = "ServiceUnavailableError";
+}
+
+export { FenError, InvalidInputError, GameOverError, ServiceUnavailableError };
