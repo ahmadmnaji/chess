@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package chess.movegen.v1;
+
+// INCIPIT TUT-03
+service MoveGenerator {
+  rpc LegalMoves(LegalMovesRequest) returns (LegalMovesResponse);
+  rpc ValidateMove(ValidateMoveRequest) returns (ValidateMoveResponse);
+  rpc EngineMove(EngineMoveRequest) returns (EngineMoveResponse);
+}
+
+message LegalMovesRequest {
+  string fen = 1;
+  optional string from = 2;
+}
+
+message LegalMovesResponse {
+  repeated Move moves = 1;
+}
+
+message ValidateMoveRequest {
+  string fen = 1;
+  Move move = 2;
+}
+
+message ValidateMoveResponse {
+  bool legal = 1;
+  Position position = 2;
+}
+
+message EngineMoveRequest {
+  string fen = 1;
+  optional int32 depth = 2;
+}
+
+message EngineMoveResponse {
+  Move move = 1;
+  Position position = 2;
+}
+
+message Move {
+  string from = 1;
+  string to = 2;
+  optional string promotion = 3;
+}
+
+message Position {
+  string fen = 1;
+  bool in_check = 2;
+  GameStatus status = 3;
+}
+
+enum GameStatus {
+  GAME_STATUS_UNSPECIFIED = 0;
+  GAME_STATUS_ONGOING = 1;
+  GAME_STATUS_CHECKMATE = 2;
+  GAME_STATUS_STALEMATE = 3;
+  GAME_STATUS_DRAW = 4;
+}
+// FINIS TUT-03
