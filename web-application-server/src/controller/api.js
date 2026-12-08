@@ -1,5 +1,8 @@
 import { Hono } from "hono";
-import Board, { START_FEN } from "../board.js";
+import Board from "../board.js";
+import { InvalidInputError } from "../errors.js";
+import { START_FEN } from "../fen.js";
+import { engineMove, legalMoves, validateMove } from "../model/move-generator.js";
 import { serializeBoard, serializePiece, serializePieces } from "../server-view/serialize.js";
 
 const api = new Hono();
@@ -40,6 +43,51 @@ api.get("/board/pieces", (context) => {
     pieces = pieces.filter(([, piece]) => piece.color === color);
   }
   return context.json(serializePieces(pieces));
+});
+
+api.get("/moves", async (context) => {
+  const fen = context.req.query("fen") ?? START_FEN;
+  const from = context.req.query("from");
+  const moves = await legalMoves(fen, from);
+  return context.json(moves);
+});
+
+api.get("/move", async (context) => {
+  const fen = context.req.query("fen") ?? START_FEN;
+  const from = context.req.query("from");
+  const to = context.req.query("to");
+  const promotion = context.req.query("promotion");
+  const position = await validateMove(fen, { from, to, promotion });
+
+  if (position === null) {
+    return context.json({ legal: false });
+  }
+
+  const board = Board.parse(position.fen);
+  return context.json({
+    legal: true,
+    board: serializeBoard(board),
+    inCheck: position.inCheck,
+    status: position.status,
+  });
+});
+
+api.get("/engine-move", async (context) => {
+  const fen = context.req.query("fen") ?? START_FEN;
+  const depthParam = context.req.query("depth");
+  if (depthParam !== undefined && !/^[1-3]$/.test(depthParam)) {
+    throw new InvalidInputError("Invalid depth: expected an integer from 1 to 3");
+  }
+  const depth = depthParam === undefined ? undefined : Number(depthParam);
+  const { move, position } = await engineMove(fen, depth);
+  const board = Board.parse(position.fen);
+
+  return context.json({
+    move,
+    board: serializeBoard(board),
+    inCheck: position.inCheck,
+    status: position.status,
+  });
 });
 
 export default api;
