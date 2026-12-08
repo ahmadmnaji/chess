@@ -10,29 +10,56 @@ const definition = protoLoader.loadSync(`${import.meta.dir}/../../proto/move_gen
 const { MoveGenerator } = grpc.loadPackageDefinition(definition).chess.movegen.v1;
 
 // INCIPIT TUT-03
-// Convert between the messages of your contract and the values of chess.js.
-// Turn the errors of chess.js into gRPC status codes.
+function toProtoPosition({ fen, inCheck, status }) {
+  return { fen, inCheck, status: `GAME_STATUS_${status.toUpperCase()}` };
+}
+
+function toGrpcError(error) {
+  if (error instanceof InvalidInput) {
+    return { code: grpc.status.INVALID_ARGUMENT, message: error.message };
+  }
+  if (error instanceof GameOver) {
+    return { code: grpc.status.FAILED_PRECONDITION, message: error.message };
+  }
+  return { code: grpc.status.INTERNAL, message: "Unexpected move generator error" };
+}
 // FINIS TUT-03
 
 const server = new grpc.Server();
 
 server.addService(MoveGenerator.service, {
   LegalMoves: (call, callback) => {
-    // INCIPIT TUT-03
-    // Answer with the legal moves of the position, optionally of a single piece.
-    // FINIS TUT-03
+    try {
+      const { fen, from } = call.request;
+      callback(null, { moves: legalMoves(fen, from) });
+    } catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 
   ValidateMove: (call, callback) => {
-    // INCIPIT TUT-03
-    // Answer whether the move is legal and, if it is, with the position after it.
-    // FINIS TUT-03
+    try {
+      const { fen, move } = call.request;
+      const position = validateMove(fen, move ?? undefined);
+      if (position === null) {
+        callback(null, { legal: false });
+        return;
+      }
+
+      callback(null, { legal: true, position: toProtoPosition(position) });
+    } catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 
   EngineMove: (call, callback) => {
-    // INCIPIT TUT-03
-    // Answer with the move of the engine and the position after it.
-    // FINIS TUT-03
+    try {
+      const { fen, depth } = call.request;
+      const { move, position } = engineMove(fen, depth);
+      callback(null, { move, position: toProtoPosition(position) });
+    } catch (error) {
+      callback(toGrpcError(error));
+    }
   },
 });
 
