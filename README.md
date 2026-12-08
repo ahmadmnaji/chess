@@ -1,9 +1,5 @@
 # Chess API
 
-## Submission
-
-If you use GitLab, link to the tag `submission-portfolio-01` in your repository:
-<!-- Replace this comment with the link before you submit. -->
 
 ## Requirements
 
@@ -22,7 +18,6 @@ bun run dev
 ```
 
 It listens on `127.0.0.1:3000` and restarts whenever a file changes.
-It starts once `src/controller/api.js` and `src/server-view/serialize.js` exist, which `src/app.js` imports.
 
 Start the web server in a second terminal, from this folder:
 
@@ -35,6 +30,14 @@ It forwards every request under `/api/` to the web application server.
 Stop either server with `Ctrl+C`.
 
 ## Testing
+
+Run the model and API tests from `web-application-server/`:
+
+```sh
+bun test
+```
+
+With both servers running, try an HTTPS request:
 
 ```sh
 xh get --verify=no https://localhost:8443/api/board/square square==e1
