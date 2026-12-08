@@ -25,11 +25,11 @@ function toModelError(error) {
   }
 }
 
-export async function legalMoves(fen, from) {
-  Board.parse(fen);
+function callMoveGenerator(method, request) {
+  Board.parse(request.fen);
 
-  const response = await new Promise((resolve, reject) => {
-    client.legalMoves({ fen, from }, (error, response) => {
+  return new Promise((resolve, reject) => {
+    client[method](request, (error, response) => {
       if (error) {
         reject(toModelError(error));
         return;
@@ -38,10 +38,27 @@ export async function legalMoves(fen, from) {
       resolve(response);
     });
   });
+}
 
-  return response.moves.map(({ from, to, promotion }) => ({
-    from,
-    to,
-    promotion: promotion ?? null,
-  }));
+function toModelMove({ from, to, promotion }) {
+  return { from, to, promotion: promotion ?? null };
+}
+
+function toModelPosition({ fen, inCheck, status }) {
+  return { fen, inCheck, status: status.replace(/^GAME_STATUS_/, "").toLowerCase() };
+}
+
+export async function legalMoves(fen, from) {
+  const { moves } = await callMoveGenerator("legalMoves", { fen, from });
+  return moves.map(toModelMove);
+}
+
+export async function validateMove(fen, move) {
+  const { legal, position } = await callMoveGenerator("validateMove", { fen, move });
+  return legal ? toModelPosition(position) : null;
+}
+
+export async function engineMove(fen, depth) {
+  const { move, position } = await callMoveGenerator("engineMove", { fen, depth });
+  return { move: toModelMove(move), position: toModelPosition(position) };
 }
