@@ -75,8 +75,8 @@ api.get("/move", async (context) => {
 api.get("/engine-move", async (context) => {
   const fen = context.req.query("fen") ?? START_FEN;
   const depthParam = context.req.query("depth");
-  if (depthParam !== undefined && !/^[1-3]$/.test(depthParam)) {
-    throw new InvalidInputError("Invalid depth: expected an integer from 1 to 3");
+  if (depthParam !== undefined && !/^[1-6]$/.test(depthParam)) {
+    throw new InvalidInputError("Invalid depth: expected an integer from 1 to 6");
   }
   const depth = depthParam === undefined ? undefined : Number(depthParam);
   const { move, position } = await engineMove(fen, depth);
