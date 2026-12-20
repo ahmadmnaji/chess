@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "bun src/server.js",
-    "dev": "bun --watch src/server.js"
+    "dev": "bun --watch src/server.js",
+    "test:unit": "bun test src/__tests__",
+    "test:integration": "bun test --isolate ./test/games.integration.js ./test/outage.integration.js"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
