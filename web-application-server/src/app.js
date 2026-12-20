@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import api from "./controller/api.js";
 import {
   FenError,
+  GameBusyError,
   GameNotFoundError,
   GameOverError,
   IllegalMoveError,
@@ -25,7 +26,7 @@ app.onError((error) => {
   if (error instanceof GameNotFoundError) {
     return Response.json(serializeError(error), { status: 404 });
   }
-  if (error instanceof GameOverError) {
+  if (error instanceof GameOverError || error instanceof GameBusyError) {
     return Response.json(serializeError(error), { status: 409 });
   }
   if (error instanceof ServiceUnavailableError) {

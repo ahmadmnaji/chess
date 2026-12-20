@@ -17,6 +17,10 @@ class InvalidInputError extends Error {
   name = "InvalidInputError";
 }
 
+class GameBusyError extends Error {
+  name = "GameBusyError";
+}
+
 class GameNotFoundError extends Error {
   name = "GameNotFoundError";
 }
@@ -33,4 +37,12 @@ class ServiceUnavailableError extends Error {
   name = "ServiceUnavailableError";
 }
 
-export { FenError, InvalidInputError, GameNotFoundError, GameOverError, IllegalMoveError, ServiceUnavailableError };
+export {
+  FenError,
+  GameBusyError,
+  GameNotFoundError,
+  GameOverError,
+  IllegalMoveError,
+  InvalidInputError,
+  ServiceUnavailableError,
+};
