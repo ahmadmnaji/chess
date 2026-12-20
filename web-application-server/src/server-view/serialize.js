@@ -21,6 +21,17 @@ export function serializeBoard(board) {
   };
 }
 
+export function serializeGame({ id, board, status, lastMove }) {
+  const boardFields = serializeBoard(board);
+  return {
+    id,
+    ...boardFields,
+    enPassantSquare: boardFields.enPassantSquare === "-" ? null : boardFields.enPassantSquare,
+    status,
+    lastMove,
+  };
+}
+
 export function serializeError(error) {
   return { error: error.message };
 }
