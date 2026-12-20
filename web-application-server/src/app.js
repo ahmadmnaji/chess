@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import api from "./controller/api.js";
+import games from "./controller/games.js";
 import {
   FenError,
   GameBusyError,
@@ -14,6 +15,7 @@ import { serializeError, serializeFenError } from "./server-view/serialize.js";
 export const app = new Hono();
 
 app.route("/api", api);
+app.route("/api/games", games);
 
 app.onError((error) => {
   if (error instanceof FenError) {

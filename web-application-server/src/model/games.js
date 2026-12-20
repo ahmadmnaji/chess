@@ -19,7 +19,7 @@ export async function createGame(fen = START_FEN) {
   return game;
 }
 
-function getGame(id) {
+export function getGame(id) {
   const game = games.get(id);
   if (game === undefined) {
     throw new GameNotFoundError(`Game "${id}" was not found`);
