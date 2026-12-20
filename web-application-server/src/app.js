@@ -1,6 +1,13 @@
 import { Hono } from "hono";
 import api from "./controller/api.js";
-import { FenError, GameOverError, InvalidInputError, ServiceUnavailableError } from "./errors.js";
+import {
+  FenError,
+  GameNotFoundError,
+  GameOverError,
+  IllegalMoveError,
+  InvalidInputError,
+  ServiceUnavailableError,
+} from "./errors.js";
 import { serializeError, serializeFenError } from "./server-view/serialize.js";
 
 export const app = new Hono();
@@ -12,8 +19,11 @@ app.onError((error) => {
     const body = serializeFenError(error);
     return Response.json(body, { status: 400 });
   }
-  if (error instanceof InvalidInputError) {
+  if (error instanceof InvalidInputError || error instanceof IllegalMoveError) {
     return Response.json(serializeError(error), { status: 400 });
+  }
+  if (error instanceof GameNotFoundError) {
+    return Response.json(serializeError(error), { status: 404 });
   }
   if (error instanceof GameOverError) {
     return Response.json(serializeError(error), { status: 409 });
