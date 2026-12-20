@@ -48,6 +48,11 @@ function toModelPosition({ fen, inCheck, status }) {
   return { fen, inCheck, status: status.replace(/^GAME_STATUS_/, "").toLowerCase() };
 }
 
+export async function getPosition(fen) {
+  const position = await callMoveGenerator("getPosition", { fen });
+  return toModelPosition(position);
+}
+
 export async function legalMoves(fen, from) {
   const { moves } = await callMoveGenerator("legalMoves", { fen, from });
   return moves.map(toModelMove);

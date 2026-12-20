@@ -30,6 +30,10 @@ function positionOf(chess) {
   return { fen: chess.fen(), inCheck: chess.inCheck(), status: statusOf(chess) };
 }
 
+export function getPosition(fen) {
+  return positionOf(load(fen));
+}
+
 function checkSquare(square) {
   if (!/^[a-h][1-8]$/.test(square)) throw new InvalidInput(`"${square}" is not a square`);
 }

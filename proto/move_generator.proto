@@ -4,9 +4,14 @@ package chess.movegen.v1;
 
 // INCIPIT TUT-03
 service MoveGenerator {
+  rpc GetPosition(GetPositionRequest) returns (Position);
   rpc LegalMoves(LegalMovesRequest) returns (LegalMovesResponse);
   rpc ValidateMove(ValidateMoveRequest) returns (ValidateMoveResponse);
   rpc EngineMove(EngineMoveRequest) returns (EngineMoveResponse);
+}
+
+message GetPositionRequest {
+  string fen = 1;
 }
 
 message LegalMovesRequest {

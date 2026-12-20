@@ -1,6 +1,6 @@
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import { GameOver, InvalidInput, engineMove, legalMoves, validateMove } from "./chess.js";
+import { GameOver, InvalidInput, engineMove, getPosition, legalMoves, validateMove } from "./chess.js";
 
 const definition = protoLoader.loadSync(`${import.meta.dir}/../../proto/move_generator.proto`, {
   enums: String,
@@ -28,6 +28,14 @@ function toGrpcError(error) {
 const server = new grpc.Server();
 
 server.addService(MoveGenerator.service, {
+  GetPosition: (call, callback) => {
+    try {
+      callback(null, toProtoPosition(getPosition(call.request.fen)));
+    } catch (error) {
+      callback(toGrpcError(error));
+    }
+  },
+
   LegalMoves: (call, callback) => {
     try {
       const { fen, from } = call.request;
