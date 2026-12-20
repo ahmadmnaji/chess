@@ -23,7 +23,7 @@ document.body.append(main);
 
 const files = "abcdefgh";
 
-function renderBoard(game) {
+function renderBoard(game, selectedSquare = null, legalMoves = []) {
   const squares = [];
 
   for (let rank = 8; rank >= 1; rank -= 1) {
@@ -33,6 +33,15 @@ function renderBoard(game) {
       square.type = "button";
       square.dataset.square = coordinate;
       square.classList.add("square", (rank + fileIndex) % 2 === 0 ? "light" : "dark");
+      if (coordinate === selectedSquare) {
+        square.classList.add("selected");
+      }
+      if (legalMoves.some((move) => move.to === coordinate)) {
+        square.classList.add("target");
+      }
+      if (coordinate === game?.lastMove?.from || coordinate === game?.lastMove?.to) {
+        square.classList.add("last-move");
+      }
 
       const piece = game?.pieces.find((piece) => piece.square === coordinate);
       square.setAttribute("aria-label", piece ? `${coordinate}: ${piece.color} ${piece.name}` : coordinate);
@@ -104,4 +113,72 @@ async function request(url, method, body) {
 // FINIS Task 4.2
 
 // INCIPIT Task 4.3
+const state = { game: null, selectedSquare: null, legalMoves: [] };
+
+function showGame(game) {
+  state.game = game;
+  state.selectedSquare = null;
+  state.legalMoves = [];
+  renderBoard(game);
+}
+
+async function requestEngineMoveIfNeeded() {
+  const game = state.game;
+  if (game.status !== "ongoing" || game.sideToMove !== "black") {
+    return;
+  }
+
+  const updated = await request(`/api/games/${game.id}/engine-move`, "POST");
+  if (updated) {
+    showGame(updated);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (busy) {
+    return;
+  }
+
+  const fen = fenInput.value.trim();
+  const game = await request("/api/games", "POST", fen === "" ? undefined : { fen });
+  if (game) {
+    showGame(game);
+    await requestEngineMoveIfNeeded();
+  }
+});
+
+board.addEventListener("click", async (event) => {
+  const coordinate = event.target.closest("button.square")?.dataset.square;
+  const game = state.game;
+  if (!coordinate || busy || game?.status !== "ongoing" || game.sideToMove !== "white") {
+    return;
+  }
+
+  const move = state.legalMoves.find(
+    (move) => move.to === coordinate && (move.promotion === null || move.promotion === "q"),
+  );
+  if (move) {
+    const { from, to, promotion } = move;
+    const body = promotion === "q" ? { from, to, promotion } : { from, to };
+    const updated = await request(`/api/games/${game.id}/moves`, "POST", body);
+    if (updated) {
+      showGame(updated);
+      await requestEngineMoveIfNeeded();
+    }
+    return;
+  }
+
+  const piece = game.pieces.find((piece) => piece.square === coordinate);
+  if (piece?.color !== "white") {
+    return;
+  }
+
+  const moves = await request(`/api/games/${game.id}/legal-moves?from=${coordinate}`, "GET");
+  if (moves) {
+    state.selectedSquare = coordinate;
+    state.legalMoves = moves;
+    renderBoard(game, state.selectedSquare, state.legalMoves);
+  }
+});
 // FINIS Task 4.3
